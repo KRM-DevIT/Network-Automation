@@ -1,0 +1,27 @@
+Timestamp,Prompt,Template,Provider_Mode,Response,Status,Error_Message
+2026-08-09T12:20:30+03:00,How should I troubleshoot a BGP neighbor that keeps going down?,network,mock,"Mock response (Network Troubleshooting)
+
+Received: How should I troubleshoot a BGP neighbor that keeps going down?
+
+Suggested approach:
+1. Confirm the reported symptom and affected scope.
+2. Check interface state, addressing, and reachability.
+3. Review routing neighbors and the most recent device logs.
+
+This deterministic response was generated locally without contacting an external API.",success,
+2026-08-09T12:20:30+03:00,Explain OSPF areas for a new network engineer.,explain,mock,"Mock response (Explain Simply)
+
+Received: Explain OSPF areas for a new network engineer.
+
+Suggested approach:
+Start with the main idea, define the key terms, and verify understanding with one small example.
+
+This deterministic response was generated locally without contacting an external API.",success,
+2026-08-09T12:20:30+03:00,What is network automation?,general,mock,"Mock response (General)
+
+Received: What is network automation?
+
+Suggested approach:
+Break the request into small steps, verify each result, and record any assumptions.
+
+This deterministic response was generated locally without contacting an external API.",success,

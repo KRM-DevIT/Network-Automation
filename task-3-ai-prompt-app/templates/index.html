@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Prompt · AI Prompt Lab{% endblock %}
+{% block content %}
+<section class="hero">
+  <div><p class="eyebrow">Provider-aware Flask app</p><h1>Ask, review, and keep local history</h1><p>Choose a helpful template, enter a prompt, and submit it in deterministic mock mode or optional OpenAI mode.</p></div>
+  <span class="mode {{ provider_mode }}">{{ provider_mode }} mode</span>
+</section>
+
+<section class="workspace">
+  <form class="panel prompt-form" method="post" action="{{ url_for('ask') }}">
+    <label>Prompt template
+      <select name="template">
+        {% for key, item in templates.items() %}<option value="{{ key }}" {% if selected_template == key %}selected{% endif %}>{{ item.label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Your prompt
+      <textarea name="prompt" rows="9" placeholder="Example: Give me a safe checklist for troubleshooting a BGP neighbor that keeps going down.">{{ prompt }}</textarea>
+    </label>
+    <div class="form-footer"><small>Maximum {{ max_prompt_chars }} characters</small><button class="primary" type="submit">Generate response</button></div>
+  </form>
+
+  <article class="panel response-panel">
+    <div class="response-heading"><div><p class="eyebrow">Result</p><h2>AI response</h2></div>{% if response_mode %}<span class="mode {{ response_mode }}">{{ response_mode }}</span>{% endif %}</div>
+    {% if response %}<pre>{{ response }}</pre>{% else %}<div class="empty-response"><span>✦</span><p>Your response will appear here.</p><small>Mock mode works without a key or internet connection.</small></div>{% endif %}
+  </article>
+</section>
+{% endblock %}
+

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}History · AI Prompt Lab{% endblock %}
+{% block content %}
+<section class="hero"><div><p class="eyebrow">Local SQLite history</p><h1>Recent prompts and responses</h1><p>Search the latest submissions by prompt, response, or template keyword.</p></div><a class="button secondary" href="{{ url_for('export_history') }}">Export all CSV</a></section>
+
+<form class="search panel" method="get"><input name="q" value="{{ keyword }}" placeholder="Search by keyword"><button class="primary" type="submit">Search</button>{% if keyword %}<a class="button quiet" href="{{ url_for('history') }}">Clear</a>{% endif %}</form>
+
+<section class="counters">
+  {% for item in counters %}<article><span>{{ templates[item.template].label if item.template in templates else item.template }}</span><strong>{{ item.count }}</strong><small>successful use{{ '' if item.count == 1 else 's' }}</small></article>{% else %}<article><span>Successful prompts</span><strong>0</strong><small>Submit a prompt to begin</small></article>{% endfor %}
+</section>
+
+<section class="panel history-panel">
+  {% for item in records %}
+  <article class="history-item">
+    <div class="history-meta"><span class="status {{ item.status }}">{{ item.status|replace('_',' ') }}</span><span>{{ item.provider_mode }} · {{ templates[item.template].label if item.template in templates else item.template }}</span><time>{{ item.timestamp }}</time></div>
+    <h2>{{ item.prompt }}</h2>
+    {% if item.response %}<pre>{{ item.response }}</pre>{% else %}<p class="error-text">{{ item.error_message }}</p>{% endif %}
+  </article>
+  {% else %}<div class="empty"><h2>No history found</h2><p>Submit a prompt or try a different keyword.</p><a class="button primary" href="{{ url_for('index') }}">Open prompt form</a></div>{% endfor %}
+</section>
+{% endblock %}
+
