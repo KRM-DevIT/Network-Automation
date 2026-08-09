@@ -10,6 +10,11 @@ def write_database(events: list[dict], findings: list[dict], database_path: str 
     path = Path(database_path)
     path.parent.mkdir(parents=True, exist_ok=True)
 
+    # Start from a new file so repeated runs produce the same SQLite layout,
+    # instead of retaining free pages from an older database.
+    if path.exists():
+        path.unlink()
+
     with sqlite3.connect(path) as connection:
         connection.executescript(
             """
@@ -99,4 +104,3 @@ def write_database(events: list[dict], findings: list[dict], database_path: str 
         )
         connection.commit()
     return path
-
