@@ -1,0 +1,24 @@
+Command: python analyzer.py --risk Critical
+
+Network Log Analyzer
+============================================================
+Files read:       4
+Lines found:      109
+Events parsed:    109
+Lines skipped:    0
+Risk findings:    35
+Risk totals:      Low=10, Medium=17, High=6, Critical=2
+Generated files:
+  - output\events.csv
+  - output\risk_report.csv
+  - output\network_events.db
+  - output\events_by_device.png
+  - output\risk_distribution.png
+
+Filtered events
+Matching events: 2
+Timestamp            Device   Severity  Category        Risk      Message
+----------------------------------------------------------------------------------------------------------------
+2025-10-18 09:59:00  R4       INFO      CPU             Critical  CPU utilization exceeded 95%
+2025-10-20 09:22:55  R4       INFO      CPU             Critical  CPU utilization exceeded 95%
+

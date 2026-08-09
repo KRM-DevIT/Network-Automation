@@ -1,0 +1,34 @@
+Command: python analyzer.py --severity ERROR --category "SNMP/Security" --risk High
+
+Network Log Analyzer
+============================================================
+Files read:       4
+Lines found:      109
+Events parsed:    109
+Lines skipped:    0
+Risk findings:    35
+Risk totals:      Low=10, Medium=17, High=6, Critical=2
+Generated files:
+  - output\events.csv
+  - output\risk_report.csv
+  - output\network_events.db
+  - output\events_by_device.png
+  - output\risk_distribution.png
+
+Filtered events
+Matching events: 12
+Timestamp            Device   Severity  Category        Risk      Message
+----------------------------------------------------------------------------------------------------------------
+2025-10-17 08:46:03  R1       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.2.55
+2025-10-17 08:46:33  R1       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.2.55
+2025-10-17 08:47:03  R1       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.2.55
+2025-10-18 09:04:12  R3       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.6.10
+2025-10-18 09:04:42  R3       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.6.10
+2025-10-18 09:05:12  R3       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.6.10
+2025-10-19 07:41:09  R1       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.3.55
+2025-10-19 07:41:39  R1       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.3.55
+2025-10-19 07:42:09  R1       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.3.55
+2025-10-19 07:48:21  R4       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.8.81
+2025-10-19 07:48:51  R4       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.8.81
+2025-10-19 07:49:21  R4       ERROR     SNMP/Security   High      SNMP authentication failure from 10.0.8.81
+
