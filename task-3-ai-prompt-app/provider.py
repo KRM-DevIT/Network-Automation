@@ -1,8 +1,11 @@
-"""Deterministic mock mode and optional OpenAI Responses API mode."""
+"""Deterministic mock mode and optional Gemini REST API mode."""
 
 from __future__ import annotations
 
 import os
+from urllib.parse import quote
+
+import requests
 
 TEMPLATES = {
     "general": {
@@ -27,10 +30,10 @@ class ProviderError(Exception):
 def selected_mode(settings: dict | None = None) -> str:
     values = settings or os.environ
     requested = str(values.get("AI_PROVIDER", "auto")).strip().lower()
-    if requested not in {"auto", "mock", "openai"}:
-        raise ProviderError("AI_PROVIDER must be auto, mock, or openai.")
+    if requested not in {"auto", "mock", "gemini"}:
+        raise ProviderError("AI_PROVIDER must be auto, mock, or gemini.")
     if requested == "auto":
-        return "openai" if str(values.get("OPENAI_API_KEY", "")).strip() else "mock"
+        return "gemini" if str(values.get("GEMINI_API_KEY", "")).strip() else "mock"
     return requested
 
 
@@ -42,7 +45,7 @@ def generate_response(prompt: str, template: str, settings: dict | None = None) 
     mode = selected_mode(values)
     if mode == "mock":
         return {"text": _mock_response(prompt, template), "mode": "mock"}
-    return {"text": _openai_response(prompt, template, values), "mode": "openai"}
+    return {"text": _gemini_response(prompt, template, values), "mode": "gemini"}
 
 
 def _mock_response(prompt: str, template: str) -> str:
@@ -66,44 +69,71 @@ def _mock_response(prompt: str, template: str) -> str:
     )
 
 
-def _openai_response(prompt: str, template: str, values: dict) -> str:
-    api_key = str(values.get("OPENAI_API_KEY", "")).strip()
+def _gemini_response(prompt: str, template: str, values: dict) -> str:
+    api_key = str(values.get("GEMINI_API_KEY", "")).strip()
     if not api_key:
-        raise ProviderError("OpenAI mode requires OPENAI_API_KEY. Use mock or auto mode without a key.")
+        raise ProviderError("Gemini mode requires GEMINI_API_KEY. Use mock or auto mode without a key.")
+
+    model = str(values.get("GEMINI_MODEL", "")).strip()
+    if not model:
+        raise ProviderError("Gemini mode requires GEMINI_MODEL in the local environment file.")
+    if model.startswith("models/"):
+        model = model.removeprefix("models/")
+
+    api_base = str(values.get("GEMINI_API_BASE", "")).strip().rstrip("/")
+    if not api_base:
+        raise ProviderError("Gemini mode requires GEMINI_API_BASE in the local environment file.")
+
+    url = f"{api_base}/models/{quote(model, safe='-._')}:generateContent"
+    payload = {
+        "system_instruction": {
+            "parts": [{"text": TEMPLATES[template]["instructions"]}]
+        },
+        "contents": [
+            {
+                "role": "user",
+                "parts": [{"text": prompt}],
+            }
+        ],
+    }
 
     try:
-        from openai import (
-            APIConnectionError,
-            APIError,
-            APITimeoutError,
-            AuthenticationError,
-            OpenAI,
-            RateLimitError,
+        response = requests.post(
+            url,
+            headers={
+                "x-goog-api-key": api_key,
+                "Content-Type": "application/json",
+            },
+            json=payload,
+            timeout=float(values.get("GEMINI_TIMEOUT_SECONDS", 30)),
         )
-
-        client = OpenAI(
-            api_key=api_key,
-            timeout=float(values.get("OPENAI_TIMEOUT_SECONDS", 30)),
-        )
-        response = client.responses.create(
-            model=str(values.get("OPENAI_MODEL", "gpt-5.6-luna")),
-            instructions=TEMPLATES[template]["instructions"],
-            input=prompt,
-        )
-        text = response.output_text.strip()
-        if not text:
-            raise ProviderError("The provider returned an empty response. Please try again.")
-        return text
-    except ProviderError:
-        raise
-    except APITimeoutError as exc:
+    except requests.Timeout as exc:
         raise ProviderError("The AI provider took too long to respond. Please try again.") from exc
-    except AuthenticationError as exc:
-        raise ProviderError("The OpenAI API key was rejected. Check the local environment value.") from exc
-    except RateLimitError as exc:
-        raise ProviderError("The OpenAI account is currently rate limited. Please wait and retry.") from exc
-    except APIConnectionError as exc:
-        raise ProviderError("The app could not reach the OpenAI API. Check the network connection.") from exc
-    except APIError as exc:
-        raise ProviderError("The OpenAI request failed. Please retry or use mock mode.") from exc
+    except requests.ConnectionError as exc:
+        raise ProviderError("The app could not reach the Gemini API. Check the network connection.") from exc
+    except requests.RequestException as exc:
+        raise ProviderError("The Gemini request failed. Please retry or use mock mode.") from exc
 
+    if response.status_code in {401, 403}:
+        raise ProviderError("The Gemini API key was rejected. Check the local environment value.")
+    if response.status_code == 429:
+        raise ProviderError("The Gemini account is currently rate limited. Please wait and retry.")
+    if response.status_code >= 500:
+        raise ProviderError("The Gemini service is temporarily unavailable. Please try again.")
+    if response.status_code >= 400:
+        raise ProviderError("Gemini rejected the request. Check the configured model and try again.")
+
+    try:
+        data = response.json()
+        parts = data["candidates"][0]["content"]["parts"]
+        text = "\n".join(
+            str(part["text"]).strip()
+            for part in parts
+            if str(part.get("text", "")).strip()
+        )
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        raise ProviderError("Gemini returned an unexpected response. Please try again.") from exc
+
+    if not text:
+        raise ProviderError("Gemini returned an empty response. Please try again.")
+    return text

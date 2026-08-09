@@ -20,7 +20,7 @@
 - Task 2 uses the most common declared OSPF area and BGP ASN as the expected
   internal topology values. A different value is reported for review rather
   than silently treated as invalid configuration.
-- Task 3 uses deterministic mock mode when no OpenAI API key is configured.
+- Task 3 uses deterministic mock mode when no Gemini API key is configured.
 - Task 4 expects two separately prepared Linux VMs and an Ansible-capable Linux
   or WSL control node.
 

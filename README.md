@@ -14,7 +14,7 @@ inputs, outputs, assumptions, and troubleshooting guidance.
 | --- | --- | --- |
 | `task-1-log-analyzer` | Parse router logs and detect operational risks | CSV reports, SQLite database, and charts |
 | `task-2-flask-audit` | Audit uploaded router configurations and logs | Searchable dashboard and CSV export |
-| `task-3-ai-prompt-app` | Submit prompts in mock or OpenAI mode | Response page, SQLite history, and CSV export |
+| `task-3-ai-prompt-app` | Submit prompts in mock or Gemini mode | Response page, SQLite history, and CSV export |
 | `task-4-ansible-bonus` | Configure two Linux lab VMs | Inventory and idempotent playbook |
 
 ## Ten-minute quick start

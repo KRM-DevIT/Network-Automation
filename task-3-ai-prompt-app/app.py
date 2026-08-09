@@ -24,9 +24,13 @@ def create_app(test_config: dict | None = None) -> Flask:
         DATABASE=str(BASE_DIR / "instance" / "prompt_history.db"),
         SECRET_KEY=os.getenv("SECRET_KEY") or secrets.token_hex(32),
         AI_PROVIDER=os.getenv("AI_PROVIDER", "auto"),
-        OPENAI_API_KEY=os.getenv("OPENAI_API_KEY", ""),
-        OPENAI_MODEL=os.getenv("OPENAI_MODEL", "gpt-5.6-luna"),
-        OPENAI_TIMEOUT_SECONDS=float(os.getenv("OPENAI_TIMEOUT_SECONDS", "30")),
+        GEMINI_API_KEY=os.getenv("GEMINI_API_KEY", ""),
+        GEMINI_MODEL=os.getenv("GEMINI_MODEL", ""),
+        GEMINI_API_BASE=os.getenv(
+            "GEMINI_API_BASE",
+            "https://generativelanguage.googleapis.com/v1beta",
+        ),
+        GEMINI_TIMEOUT_SECONDS=float(os.getenv("GEMINI_TIMEOUT_SECONDS", "30")),
         MAX_PROMPT_CHARS=int(os.getenv("MAX_PROMPT_CHARS", "4000")),
         PORT=int(os.getenv("PORT", "5002")),
         SESSION_COOKIE_HTTPONLY=True,
@@ -159,4 +163,3 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=app.config["PORT"], debug=False)
-

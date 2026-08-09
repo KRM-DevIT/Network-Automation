@@ -1,7 +1,7 @@
 # Task 3 - AI Prompt Web App
 
 This Flask application accepts a prompt and template, calls a deterministic
-local mock or the OpenAI Responses API, displays the result, and stores local
+local mock or the Gemini REST API, displays the result, and stores local
 history in SQLite.
 
 ## Setup and run
@@ -31,34 +31,61 @@ automatically uses mock mode.
 
 `AI_PROVIDER` accepts:
 
-- `auto`: use OpenAI when a key exists; otherwise use mock mode.
+- `auto`: use Gemini when a key exists; otherwise use mock mode.
 - `mock`: always return the deterministic local placeholder.
-- `openai`: require a valid `OPENAI_API_KEY`.
+- `gemini`: require valid Gemini key, model, and API base values.
 
 Mock mode never contacts an external service. Its stable response contains the
 selected template, normalized prompt, and a short suggested approach, which
 makes the application easy to review without credentials or internet access.
 
-## Optional OpenAI mode
+## Optional Gemini mode
 
-Copy `.env.example` to `.env` and add a private API key:
+Copy `.env.example` to `.env` and add a private API key. In PowerShell:
 
-```dotenv
-AI_PROVIDER=openai
-OPENAI_API_KEY=your-private-key
-OPENAI_MODEL=gpt-5.6-luna
-OPENAI_TIMEOUT_SECONDS=30
-MAX_PROMPT_CHARS=4000
-PORT=5002
+```powershell
+Copy-Item .env.example .env
 ```
 
-The implementation uses the official Python SDK's Responses API pattern:
-`client.responses.create(...)` and `response.output_text`. The default model is
-configurable so it can be changed for account availability or cost requirements.
-See the official [OpenAI SDK documentation](https://developers.openai.com/api/docs/libraries)
-and [text generation guide](https://developers.openai.com/api/docs/guides/text).
+Then edit `.env`:
+
+```dotenv
+AI_PROVIDER=gemini
+GEMINI_API_KEY=your-private-key
+GEMINI_MODEL=gemini-3.6-flash
+GEMINI_API_BASE=https://generativelanguage.googleapis.com/v1beta
+GEMINI_TIMEOUT_SECONDS=30
+MAX_PROMPT_CHARS=4000
+PORT=5002
+SECRET_KEY=your-random-local-secret
+```
+
+The app sends a standard JSON `POST` request to Gemini's `generateContent`
+endpoint. It sends the key in the `x-goog-api-key` header, uses the selected
+prompt template as the system instruction, and extracts the returned text from
+the first response candidate. See Google's official
+[Gemini API reference](https://ai.google.dev/api) and
+[text-generation guide](https://ai.google.dev/gemini-api/docs/generate-content/text-generation).
+
+The model name is read from `GEMINI_MODEL`; it is not fixed in the Python code.
+To change models, edit only `.env` and restart the app. A valid value must
+support `generateContent`; the official [models endpoint](https://ai.google.dev/api/models)
+documents how available models are listed.
 
 Never commit `.env` or an API key.
+
+## Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `AI_PROVIDER` | `auto`, `mock`, or `gemini` |
+| `GEMINI_API_KEY` | Private Gemini key; required only for Gemini mode |
+| `GEMINI_MODEL` | Model ID used by `generateContent`; required for Gemini mode |
+| `GEMINI_API_BASE` | Gemini REST API base URL |
+| `GEMINI_TIMEOUT_SECONDS` | Maximum time to wait for Gemini |
+| `MAX_PROMPT_CHARS` | Server-side prompt length limit |
+| `PORT` | Local Flask port, normally `5002` |
+| `SECRET_KEY` | Private local Flask session-signing value |
 
 ## Routes and storage
 
@@ -78,7 +105,7 @@ provider failures are stored with `provider_error` status.
 
 - Empty prompt: asks the user to enter a prompt.
 - Oversized prompt: shows the configured character limit.
-- Missing/rejected key: shows a configuration message without revealing a key.
+- Missing/rejected Gemini key or model: shows a configuration message without revealing private values.
 - Timeout, rate limit, connection, or API errors: shows a short user-friendly message.
 - Empty provider response: asks the user to retry.
 
@@ -86,5 +113,5 @@ provider failures are stored with `provider_error` status.
 
 - App still shows mock mode: confirm `.env` is in this task folder and restart the app.
 - Port already in use: change `PORT` in `.env`.
+- Request rejected: confirm `GEMINI_MODEL` exactly matches an available model that supports `generateContent`.
 - Provider error: switch to `AI_PROVIDER=mock` to verify the rest of the application locally.
-
