@@ -24,3 +24,9 @@
 - Task 4 expects two separately prepared Linux VMs and an Ansible-capable Linux
   or WSL control node.
 
+## Sample output snapshot
+
+- Task 1 sample input: 109 parsed events and 35 risk findings.
+- Task 1 risk distribution: Low 10, Medium 17, High 6, Critical 2.
+- Task 2 supplied audit: 7 devices, 109 linked log events, and 32 validation rows.
+- Task 3 evidence uses deterministic mock mode and does not require a paid API call.

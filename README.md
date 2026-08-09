@@ -44,6 +44,33 @@ python app.py
 Task 2 runs on <http://127.0.0.1:5001> and Task 3 runs on
 <http://127.0.0.1:5002>. They can run at the same time.
 
+## Included reviewer evidence
+
+The repository includes deterministic sample results, so the main output
+formats can be inspected before running either Flask application:
+
+| Task | Included evidence |
+| --- | --- |
+| Task 1 | `output/events.csv`, `output/risk_report.csv`, `output/network_events.db`, two PNG charts, and two filtered console examples |
+| Task 2 | `output/sample-network-audit-report.csv` containing the supplied seven-device audit |
+| Task 3 | `output/sample-prompt-history.csv` containing one successful mock request for each template |
+| Task 4 | `expected-output.txt`, clearly labeled as an expected-format example |
+
+The supplied Task 1 data produces 109 normalized events and 35 risk findings:
+10 Low, 17 Medium, 6 High, and 2 Critical. The supplied Task 2 audit produces
+32 validation rows, including 17 failed checks for the intentionally incorrect
+configurations.
+
+## Git history
+
+The `.git` directory is intentionally included. `git-log.txt` is a convenient
+plain-text snapshot of the incremental feature history; the live history is
+available with:
+
+```powershell
+git log --oneline --decorate
+```
+
 ## Safe configuration
 
 - No API keys, passwords, tokens, or machine-specific absolute paths are stored
@@ -53,4 +80,3 @@ Task 2 runs on <http://127.0.0.1:5001> and Task 3 runs on
 - SQLite databases for the Flask applications are created automatically.
 - Task 1's sample database is intentionally included because it is a required
   deliverable.
-
