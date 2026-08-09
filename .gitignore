@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.env
+.DS_Store
+Thumbs.db
+
+# Runtime data that is created automatically.
+task-2-flask-audit/instance/
+task-3-ai-prompt-app/instance/
+
+# Temporary uploads and generated Flask files.
+task-2-flask-audit/uploads/
+task-2-flask-audit/static/generated/
+

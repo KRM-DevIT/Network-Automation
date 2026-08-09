@@ -1,0 +1,4 @@
+-r task-1-log-analyzer/requirements.txt
+-r task-2-flask-audit/requirements.txt
+-r task-3-ai-prompt-app/requirements.txt
+
