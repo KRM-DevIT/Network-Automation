@@ -11,6 +11,8 @@ ab2f7c2 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | feat(task-3): add promp
 a16c806 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | feat(task-4): add two-VM idempotent Ansible lab
 b0341f7 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | docs: finalize reviewer guide and output evidence
 1378856 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | fix(task-1): recreate deterministic SQLite output
+500fe81 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | docs: add packaged Git history snapshot
+e0e4568 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | feat(task-3): replace OpenAI provider with Gemini REST API
 
 Run `git log --oneline --decorate` to see the live history, including the
 packaging commit that added this snapshot.
