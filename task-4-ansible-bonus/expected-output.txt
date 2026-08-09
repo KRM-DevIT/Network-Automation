@@ -1,0 +1,29 @@
+EXPECTED OUTPUT EXAMPLE - format reference, not a captured terminal session
+==========================================================================
+
+$ ansible all -i inventory.ini -m ping
+vm1 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+vm2 | SUCCESS => {
+    "changed": false,
+    "ping": "pong"
+}
+
+$ ansible-playbook -i inventory.ini basic_setup.yml
+...
+PLAY RECAP *********************************************************************
+vm1 : ok=9  changed=3  unreachable=0  failed=0  skipped=1
+vm2 : ok=9  changed=3  unreachable=0  failed=0  skipped=1
+
+$ ansible-playbook -i inventory.ini basic_setup.yml
+...
+PLAY RECAP *********************************************************************
+vm1 : ok=9  changed=0  unreachable=0  failed=0  skipped=1
+vm2 : ok=9  changed=0  unreachable=0  failed=0  skipped=1
+
+The exact ok, changed, and skipped totals can vary with the Linux image and SSH
+service name. The important second-run result is changed=0 when the target state
+is already present.
+

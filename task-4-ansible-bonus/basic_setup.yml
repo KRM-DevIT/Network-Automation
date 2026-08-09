@@ -1,0 +1,70 @@
+---
+- name: Configure the two Linux lab VMs
+  hosts: lab_vms
+  become: true
+  gather_facts: true
+
+  vars:
+    lab_package: tree
+    lab_directory: /tmp/ansible_lab
+    lab_message_path: /tmp/ansible_lab/network_automation_lab.txt
+
+  tasks:
+    - name: Display useful host facts
+      ansible.builtin.debug:
+        msg:
+          - "Inventory host: {{ inventory_hostname }}"
+          - "System hostname: {{ ansible_hostname }}"
+          - "OS family: {{ ansible_os_family }}"
+          - "Default IP: {{ ansible_default_ipv4.address | default('Not available') }}"
+          - "Uptime seconds: {{ ansible_uptime_seconds | default('Not available') }}"
+
+    - name: Install the lab package
+      ansible.builtin.package:
+        name: "{{ lab_package }}"
+        state: present
+
+    - name: Create the Ansible lab directory
+      ansible.builtin.file:
+        path: "{{ lab_directory }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Copy the lab message
+      ansible.builtin.copy:
+        src: files/lab_message.txt
+        dest: "{{ lab_message_path }}"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Gather service information
+      ansible.builtin.service_facts:
+
+    - name: Choose the available SSH service name
+      ansible.builtin.set_fact:
+        ssh_service_name: >-
+          {{
+            'sshd.service'
+            if 'sshd.service' in ansible_facts.services
+            else 'ssh.service'
+            if 'ssh.service' in ansible_facts.services
+            else 'not-found'
+          }}
+
+    - name: Display the SSH service status
+      ansible.builtin.debug:
+        msg: >-
+          SSH service {{ ssh_service_name }} is
+          {{ ansible_facts.services[ssh_service_name].state }}.
+      when: ssh_service_name != 'not-found'
+
+    - name: Explain when the SSH service has another name
+      ansible.builtin.debug:
+        msg: >-
+          Neither ssh.service nor sshd.service was returned by service facts.
+          Check the service name used by this Linux image.
+      when: ssh_service_name == 'not-found'
+
