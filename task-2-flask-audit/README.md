@@ -20,7 +20,7 @@ python app.py
 Open <http://127.0.0.1:5001>. No environment file is required for the core
 application.
 
-## Ten-minute sample audit
+## Quick Audit 
 
 1. Open **Upload**.
 2. In Configuration files, select every file in `sample-configs/`.
@@ -60,7 +60,7 @@ The app automatically creates `instance/network_audit.db` with tables for:
 Each successful upload replaces the previous audit inside one database
 transaction. Uploaded files are parsed in memory and are not saved.
 
-## Optional login
+## Optional login Page Config
 
 Copy `.env.example` to `.env`, set private local values, and change
 `LOGIN_ENABLED` to `true`:

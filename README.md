@@ -17,7 +17,7 @@ inputs, outputs, assumptions, and troubleshooting guidance.
 | `task-3-ai-prompt-app` | Submit prompts in mock or Gemini mode | Response page, SQLite history, and CSV export |
 | `task-4-ansible-bonus` | Configure two Linux lab VMs | Inventory and idempotent playbook |
 
-## Ten-minute quick start
+## Quick Start (Please Add venv and install the requirements Before approching in Tasks)
 
 Python 3.10 or later is required. From this repository root:
 

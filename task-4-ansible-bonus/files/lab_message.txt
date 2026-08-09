@@ -1,4 +1,0 @@
-Network Automation Ansible Lab
-
-This file was deployed by basic_setup.yml to confirm that file automation works.
-
