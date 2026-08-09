@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Upload · Network Audit{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <div>
+    <p class="eyebrow">New audit</p>
+    <h1>Upload network evidence</h1>
+    <p>Select several device configurations and, optionally, several router logs. A successful upload replaces the previous audit.</p>
+  </div>
+</section>
+
+<form class="panel upload-form" method="post" enctype="multipart/form-data">
+  <label>
+    <span>Configuration files</span>
+    <small>Required · Cisco, Huawei, or Juniper · .txt, .cfg, .conf</small>
+    <input type="file" name="config_files" accept=".txt,.cfg,.conf" multiple required>
+  </label>
+  <label>
+    <span>Log files</span>
+    <small>Optional · Network log format · .log or .txt</small>
+    <input type="file" name="log_files" accept=".txt,.log" multiple>
+  </label>
+  <button class="primary" type="submit">Run network audit</button>
+</form>
+
+<aside class="note">
+  <strong>Included samples:</strong> choose all files in <code>sample-configs/</code>. For operational events, choose the files in <code>../task-1-log-analyzer/logs/</code>.
+</aside>
+{% endblock %}
+

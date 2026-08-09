@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ device.hostname }} · Network Audit{% endblock %}
+{% block content %}
+<section class="hero compact"><div><p class="eyebrow">Device drill-down</p><h1>{{ device.hostname }}</h1><p>{{ device.vendor }} · Source: {{ device.source_file }}</p></div><a class="button secondary" href="{{ url_for('dashboard') }}">Back to dashboard</a></section>
+
+<section class="panel table-panel"><h2>Interfaces</h2><div class="table-scroll"><table><thead><tr><th>Name</th><th>Description</th><th>Address</th><th>Subnet</th><th>Loopback0</th></tr></thead><tbody>{% for item in interfaces %}<tr><td>{{ item.name }}</td><td>{{ item.description or '-' }}</td><td>{% if item.ip_address %}{{ item.ip_address }}/{{ item.prefix_length }}{% else %}-{% endif %}</td><td>{{ item.subnet or '-' }}</td><td>{{ 'Yes' if item.is_loopback0 else 'No' }}</td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="two-columns">
+  <article class="panel table-panel"><h2>Routing protocols</h2><div class="table-scroll"><table><thead><tr><th>Protocol</th><th>Process</th><th>Area</th><th>Local ASN</th></tr></thead><tbody>{% for item in protocols %}<tr><td>{{ item.name }}</td><td>{{ item.process_id or '-' }}</td><td>{{ item.area or '-' }}</td><td>{{ item.local_asn or '-' }}</td></tr>{% endfor %}</tbody></table></div></article>
+  <article class="panel table-panel"><h2>BGP neighbors</h2><div class="table-scroll"><table><thead><tr><th>Address</th><th>Remote AS</th></tr></thead><tbody>{% for item in neighbors %}<tr><td>{{ item.address }}</td><td>{{ item.remote_as or 'Not declared' }}</td></tr>{% else %}<tr><td colspan="2">No BGP neighbors</td></tr>{% endfor %}</tbody></table></div></article>
+</section>
+
+<section class="panel table-panel"><h2>Validation results</h2><div class="table-scroll"><table><thead><tr><th>Rule</th><th>Status</th><th>Severity</th><th>Details</th></tr></thead><tbody>{% for item in validations %}<tr><td>{{ item.rule }}</td><td><span class="badge {{ item.status|lower }}">{{ item.status }}</span></td><td><span class="risk {{ item.severity|lower }}">{{ item.severity }}</span></td><td>{{ item.details }}</td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="two-columns">
+  <article class="panel"><h2>ACL / security rules</h2><ul class="details-list">{% for item in acl_rules %}<li><strong>{{ item.name }}</strong><span>{{ item.rule }}</span></li>{% else %}<li>No rules parsed</li>{% endfor %}</ul></article>
+  <article class="panel"><h2>Latest linked log events</h2><ul class="details-list">{% for item in log_events %}<li><strong>{{ item.timestamp }} · {{ item.risk_level or 'Unrated' }}</strong><span>{{ item.message }}</span></li>{% else %}<li>No matching device logs</li>{% endfor %}</ul></article>
+</section>
+{% endblock %}
+

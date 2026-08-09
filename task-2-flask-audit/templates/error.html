@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Network Audit{% endblock %}
+{% block content %}<section class="empty panel"><p class="eyebrow">Request error</p><h1>{{ title }}</h1><p>{{ message }}</p><a class="button primary" href="{{ url_for('dashboard') }}">Return to dashboard</a></section>{% endblock %}
+

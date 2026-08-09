@@ -1,0 +1,33 @@
+Hostname,Rule,Status,Severity,Details
+R4,Operational log risk,Fail,Critical,11 High/Critical event(s); latest: CPU utilization exceeded 95%
+R1,Operational log risk,Fail,High,9 High/Critical event(s); latest: SNMP authentication failure from 10.0.3.55
+R1,Subnet overlap,Fail,High,"10.10.1.0/24 is reused by R1, R6"
+R2,Subnet overlap,Fail,High,"172.16.1.0/24 is reused by R2, R3, R6"
+R3,Operational log risk,Fail,High,3 High/Critical event(s); latest: SNMP authentication failure from 10.0.6.10
+R3,Subnet overlap,Fail,High,"172.16.1.0/24 is reused by R2, R3, R6"
+R4,Duplicate IP address,Fail,High,"10.0.0.4 is configured on R4, R7"
+R4,Subnet overlap,Fail,High,"192.168.100.0/24 is reused by R4, R5, R7"
+R5,BGP neighbor remote AS,Fail,High,"Neighbor 10.0.0.4 (R7) expects AS 65001, configured 65000"
+R5,Subnet overlap,Fail,High,"192.168.100.0/24 is reused by R4, R5, R7"
+R6,Loopback0,Fail,High,Loopback0/lo0 is missing
+R6,Subnet overlap,Fail,High,"10.10.1.0/24 is reused by R1, R6"
+R6,Subnet overlap,Fail,High,"172.16.1.0/24 is reused by R2, R3, R6"
+R7,Duplicate IP address,Fail,High,"10.0.0.4 is configured on R4, R7"
+R7,Subnet overlap,Fail,High,"192.168.100.0/24 is reused by R4, R5, R7"
+R6,OSPF area consistency,Fail,Medium,Declared area(s): 1; expected topology area: 0
+R7,BGP ASN consistency,Fail,Medium,Local ASN 65001; expected internal topology ASN 65000
+R1,Loopback0,Pass,Info,Loopback0/lo0 is configured
+R1,OSPF area consistency,Pass,Info,Declared area(s): 0; expected topology area: 0
+R2,Loopback0,Pass,Info,Loopback0/lo0 is configured
+R2,OSPF area consistency,Pass,Info,Declared area(s): 0; expected topology area: 0
+R2,Operational log risk,Pass,Info,No High/Critical linked events
+R3,Loopback0,Pass,Info,Loopback0/lo0 is configured
+R3,OSPF area consistency,Pass,Info,Declared area(s): 0; expected topology area: 0
+R4,BGP ASN consistency,Pass,Info,Local ASN 65000; expected internal topology ASN 65000
+R4,Loopback0,Pass,Info,Loopback0/lo0 is configured
+R5,BGP ASN consistency,Pass,Info,Local ASN 65000; expected internal topology ASN 65000
+R5,Loopback0,Pass,Info,Loopback0/lo0 is configured
+R5,Operational log risk,Pass,Info,No High/Critical linked events
+R6,Operational log risk,Pass,Info,No High/Critical linked events
+R7,Loopback0,Pass,Info,Loopback0/lo0 is configured
+R7,Operational log risk,Pass,Info,No High/Critical linked events

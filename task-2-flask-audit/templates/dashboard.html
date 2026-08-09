@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Network Audit{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Audit overview</p>
+    <h1>Network health at a glance</h1>
+    <p>Review inventory, topology validation, routing visibility, and recent operational risks.</p>
+  </div>
+  <a class="button secondary" href="{{ url_for('export_report', **filters) }}">Export filtered CSV</a>
+</section>
+
+<form class="filters panel" method="get">
+  <label>Hostname<input name="hostname" value="{{ filters.hostname }}" placeholder="R6"></label>
+  <label>Protocol<select name="protocol"><option value="">All</option><option {% if filters.protocol == 'OSPF' %}selected{% endif %}>OSPF</option><option {% if filters.protocol == 'BGP' %}selected{% endif %}>BGP</option></select></label>
+  <label>Status<select name="status"><option value="">All</option><option {% if filters.status == 'Pass' %}selected{% endif %}>Pass</option><option {% if filters.status == 'Fail' %}selected{% endif %}>Fail</option></select></label>
+  <label>Risk<select name="risk"><option value="">All</option><option {% if filters.risk == 'High' %}selected{% endif %}>High</option><option {% if filters.risk == 'Critical' %}selected{% endif %}>Critical</option></select></label>
+  <button class="primary" type="submit">Apply filters</button>
+  <a class="button quiet" href="{{ url_for('dashboard') }}">Clear</a>
+</form>
+
+{% if not data.devices %}
+<section class="empty panel"><h2>No matching audit data</h2><p>Upload files or clear the current filters.</p><a class="button primary" href="{{ url_for('upload') }}">Open upload</a></section>
+{% else %}
+<section class="cards">
+  <article><span>Devices</span><strong>{{ data.device_count }}</strong></article>
+  <article><span>Interfaces</span><strong>{{ data.interface_count }}</strong></article>
+  <article><span>Failed checks</span><strong>{{ data.failure_count }}</strong></article>
+  <article><span>High-risk events</span><strong>{{ data.high_event_count }}</strong></article>
+</section>
+
+<section class="chart-grid">
+  <article class="panel">
+    <h2>BGP vs OSPF routers</h2>
+    <div class="bar-chart">
+      {% for item in data.protocol_counts %}<div><span>{{ item.label }}</span><i><b style="width: {{ item.count / data.max_protocol * 100 }}%"></b></i><strong>{{ item.count }}</strong></div>{% endfor %}
+    </div>
+  </article>
+  <article class="panel">
+    <h2>Interfaces per device</h2>
+    <div class="bar-chart">
+      {% for item in data.interface_chart %}<div><span>{{ item.label }}</span><i><b class="green" style="width: {{ item.count / data.max_interfaces * 100 }}%"></b></i><strong>{{ item.count }}</strong></div>{% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="panel table-panel">
+  <div class="section-title"><div><p class="eyebrow">Inventory</p><h2>Audited devices</h2></div></div>
+  <div class="table-scroll"><table><thead><tr><th>Hostname</th><th>Vendor</th><th>Protocols</th><th>Interfaces</th><th>Status</th></tr></thead><tbody>
+  {% for device in data.devices %}<tr><td><a href="{{ url_for('device_detail', hostname=device.hostname) }}"><strong>{{ device.hostname }}</strong></a></td><td>{{ device.vendor }}</td><td>{{ device.protocols or 'None' }}</td><td>{{ device.interface_count }}</td><td><span class="badge {{ device.validation_status|lower }}">{{ device.validation_status }}</span></td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+<section class="panel table-panel">
+  <div class="section-title"><div><p class="eyebrow">Design checks</p><h2>Validation summary</h2></div><span>{{ data.validations|length }} results</span></div>
+  <div class="table-scroll"><table><thead><tr><th>Device</th><th>Rule</th><th>Status</th><th>Severity</th><th>Details</th></tr></thead><tbody>
+  {% for item in data.validations %}<tr><td>{{ item.hostname }}</td><td>{{ item.rule }}</td><td><span class="badge {{ item.status|lower }}">{{ item.status }}</span></td><td><span class="risk {{ item.severity|lower }}">{{ item.severity }}</span></td><td>{{ item.details }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+<section class="panel table-panel">
+  <div class="section-title"><div><p class="eyebrow">Operations</p><h2>Recent High/Critical events</h2></div></div>
+  {% if data.high_events %}<div class="table-scroll"><table><thead><tr><th>Timestamp</th><th>Device</th><th>Category</th><th>Risk</th><th>Message</th></tr></thead><tbody>
+  {% for event in data.high_events %}<tr><td>{{ event.timestamp }}</td><td>{{ event.device }}</td><td>{{ event.category }}</td><td><span class="risk {{ event.risk_level|lower }}">{{ event.risk_level }}</span></td><td>{{ event.message }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<p class="muted">No High or Critical linked events match this view.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}
+
