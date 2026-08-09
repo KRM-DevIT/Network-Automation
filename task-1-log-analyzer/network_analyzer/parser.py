@@ -1,19 +1,10 @@
-"""Parse the assessment's network log format into normalized event records."""
-
 from __future__ import annotations
 
 import re
 from datetime import datetime
 from pathlib import Path
 
-CATEGORIES = (
-    "Interface",
-    "BGP",
-    "CPU",
-    "Thermal",
-    "SNMP/Security",
-    "Other",
-)
+CATEGORIES = ("Interface","BGP","CPU","Thermal","SNMP/Security","Other")
 
 LINE_PATTERN = re.compile(
     r"^(?P<date>\d{4}-\d{2}-\d{2})\s+"
@@ -32,11 +23,12 @@ SENSOR_PATTERN = re.compile(r"\bTemperature\s+sensor\s+(?P<value>\d+)\b", re.IGN
 
 def _match_value(pattern: re.Pattern[str], message: str) -> str:
     match = pattern.search(message)
-    return match.group("value") if match else ""
+    if match:
+        return match.group("value")
+    return None
 
 
 def classify_message(message: str) -> str:
-    """Return one of the assessment's six event categories."""
 
     lowered = message.lower()
     if "interface" in lowered:
@@ -53,7 +45,6 @@ def classify_message(message: str) -> str:
 
 
 def parse_line(line: str, source_file: str = "") -> dict | None:
-    """Parse one log line. Return ``None`` when its format is not recognized."""
 
     match = LINE_PATTERN.match(line.strip())
     if not match:
@@ -82,15 +73,16 @@ def parse_line(line: str, source_file: str = "") -> dict | None:
 
 
 def parse_folder(input_folder: str | Path) -> tuple[list[dict], dict]:
-    """Parse every .log and .txt file in a folder and return events plus statistics."""
 
     folder = Path(input_folder)
+
     if not folder.exists() or not folder.is_dir():
-        raise FileNotFoundError(f"Input folder does not exist: {folder}")
+        raise FileNotFoundError(f"Logs folder does not exist: {folder}","add folder in same directory as analyzer.py and run again")
 
     files = sorted(
         path for path in folder.iterdir() if path.is_file() and path.suffix.lower() in {".log", ".txt"}
     )
+
     if not files:
         raise ValueError(f"No .log or .txt files found in: {folder}")
 
@@ -101,22 +93,25 @@ def parse_folder(input_folder: str | Path) -> tuple[list[dict], dict]:
     for path in files:
         with path.open("r", encoding="utf-8-sig") as stream:
             for line_number, raw_line in enumerate(stream, start=1):
-                if not raw_line.strip():
+                if not raw_line.strip(): #trim-like->if empty line, skip to next line
                     continue
                 total_lines += 1
                 event = parse_line(raw_line, path.name)
                 if event is None:
                     skipped.append(
-                        {"file": path.name, "line": line_number, "text": raw_line.strip()}
+                        {"file": path.name,
+                         "line": line_number,
+                         "text": raw_line.strip()}
                     )
                 else:
                     events.append(event)
 
-    events.sort(key=lambda event: (event["timestamp"], event["device"], event["message"]))
-    return events, {
-        "files": len(files),
-        "lines": total_lines,
-        "parsed": len(events),
-        "skipped": skipped,
-    }
+    events.sort(key=lambda event: (event["timestamp"], 
+                                   event["device"], 
+                                   event["message"]))
+
+    return events, {"files": len(files), 
+                    "lines": total_lines, 
+                    "parsed": len(events), 
+                    "skipped": skipped}
 

@@ -1,4 +1,3 @@
-"""Detect the operational risks requested in the assessment."""
 
 from __future__ import annotations
 
@@ -39,16 +38,20 @@ def _finding(
 
 
 def _interface_findings(events: list[dict]) -> list[dict]:
+
     flap_pairs: list[tuple[dict, dict]] = []
     latest_down: dict[tuple[str, str], dict] = {}
 
     for event in events:
         if event["category"] != "Interface" or not event["interface"]:
             continue
+
         message = event["message"].lower()
         key = (event["device"], event["interface"])
+
         if "changed state to down" in message:
             latest_down[key] = event
+
         elif "changed state to up" in message and key in latest_down:
             down_event = latest_down.pop(key)
             duration = event["timestamp"] - down_event["timestamp"]
@@ -244,7 +247,6 @@ def _thermal_findings(events: list[dict]) -> list[dict]:
 
 
 def analyze_risks(events: list[dict]) -> list[dict]:
-    """Annotate normalized events and return summarized risk records."""
 
     for event in events:
         event["risk_level"] = ""
@@ -255,7 +257,10 @@ def analyze_risks(events: list[dict]) -> list[dict]:
     findings.extend(_cpu_findings(events))
     findings.extend(_snmp_findings(events))
     findings.extend(_thermal_findings(events))
-    return sorted(
+    return sorted(                  
         findings,
-        key=lambda item: (item["First_Seen"], item["Device"], item["Event"], item["Event_Detail"]),
+        key=lambda item: (item["First_Seen"], 
+                          item["Device"], 
+                          item["Event"], 
+                          item["Event_Detail"]),
     )

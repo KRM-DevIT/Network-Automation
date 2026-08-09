@@ -11,13 +11,13 @@ from network_analyzer import CATEGORIES, RISK_LEVELS, analyze_risks, parse_folde
 from network_analyzer.reporting import write_charts, write_csv_reports
 from network_analyzer.storage import write_database
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent # Gets Current Directory 
 
 
-def build_argument_parser() -> argparse.ArgumentParser:
+def build_argument_parser_object() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Parse and analyze network log files.")
     parser.add_argument("--input", default=str(BASE_DIR / "logs"), help="Folder containing .log or .txt files")
-    parser.add_argument("--output", default=str(BASE_DIR / "output"), help="Folder for generated reports")
+    parser.add_argument("--output", default=str(BASE_DIR / "output"), help="type --output \"FolderPath\" for generated reports")
     parser.add_argument("--date", help="Filter console results by date (YYYY-MM-DD)")
     parser.add_argument("--device", help="Filter console results by device")
     parser.add_argument("--severity", help="Filter console results by severity")
@@ -74,11 +74,17 @@ def display_path(path: Path) -> Path:
 
 
 def main() -> int:
-    args = build_argument_parser().parse_args()
+    parser = build_argument_parser_object()
+    args   = parser.parse_args()
+
+              #=== PIPELINE ===#
     try:
-        events, stats = parse_folder(args.input)
-        findings = analyze_risks(events)
-        filtered = filter_events(events, args)
+        events, stats = parse_folder(args.input)  #1
+
+        findings = analyze_risks(events)          #2
+
+        filtered = filter_events(events, args)    #3
+
     except (FileNotFoundError, ValueError) as exc:
         print(f"Error: {exc}")
         return 1

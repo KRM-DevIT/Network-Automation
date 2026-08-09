@@ -63,16 +63,12 @@ SECRET_KEY=your-random-local-secret
 The app sends a standard JSON `POST` request to Gemini's `generateContent`
 endpoint. It sends the key in the `x-goog-api-key` header, uses the selected
 prompt template as the system instruction, and extracts the returned text from
-the first response candidate. See Google's official
-[Gemini API reference](https://ai.google.dev/api) and
-[text-generation guide](https://ai.google.dev/gemini-api/docs/generate-content/text-generation).
+the first response candidate.
 
 The model name is read from `GEMINI_MODEL`; it is not fixed in the Python code.
 To change models, edit only `.env` and restart the app. A valid value must
 support `generateContent`; the official [models endpoint](https://ai.google.dev/api/models)
-documents how available models are listed.
-
-Never commit `.env` or an API key.
+Shows how available models are listed.
 
 ## Environment variables
 
@@ -111,7 +107,7 @@ provider failures are stored with `provider_error` status.
 
 ## Troubleshooting
 
-- App still shows mock mode: confirm `.env` is in this task folder and restart the app.
+- App still shows mock mode: confirm `.env` is in this task folder and restart the app (Through PowerShell is recommended).
 - Port already in use: change `PORT` in `.env`.
 - Request rejected: confirm `GEMINI_MODEL` exactly matches an available model that supports `generateContent`.
 - Provider error: switch to `AI_PROVIDER=mock` to verify the rest of the application locally.
