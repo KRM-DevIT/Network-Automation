@@ -1,0 +1,16 @@
+Git history snapshot before the packaging commit
+Generated: 2026-08-09
+
+9d7bfd0 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | chore: scaffold assessment repository
+46d92eb | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | feat(task-1): parse and normalize network logs
+147e244 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | feat(task-1): generate risk reports database and charts
+e0d2bf2 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | feat(task-2): parse audit data and persist validations
+dfc2881 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | feat(task-2): add dashboard filters export and login
+dd7054a | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | feat(task-3): add mock and OpenAI provider modes
+ab2f7c2 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | feat(task-3): add prompt UI history errors and CSV export
+a16c806 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | feat(task-4): add two-VM idempotent Ansible lab
+b0341f7 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | docs: finalize reviewer guide and output evidence
+1378856 | 2026-08-09 | Karim <kareemrmdn531@gmail.com> | fix(task-1): recreate deterministic SQLite output
+
+Run `git log --oneline --decorate` to see the live history, including the
+packaging commit that added this snapshot.
